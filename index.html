@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy Birthday, Sir Ali Ahmad</title>
+<meta name="claude:search" content="A black and gold birthday page for a mathematics teacher, with a 3D cake topped by a golden pi, floating maths symbols and solids. Visitors drag to turn the cake and blow out the candles to reveal a heart curve, symbol confetti and a birthday theorem. A second view shows the graph of the heart equation.">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#07060a;--gold:#d9b45b;--ivory:#f6edda}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 58%,#2a1f14 0%,#110d0f 42%,var(--ink) 78%);color:var(--ivory);font-family:'Cormorant Garamond',Georgia,serif;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#scene{touch-action:none;cursor:grab}
+#fx{pointer-events:none;z-index:3}
+.frame{position:fixed;inset:12px;border:1px solid rgba(217,180,91,.45);pointer-events:none;z-index:2}
+.frame::before{content:"";position:absolute;inset:5px;border:1px solid rgba(217,180,91,.18)}
+header{position:fixed;top:0;left:0;right:0;padding:34px 24px 0;pointer-events:none;z-index:2}
+.over{font-family:Cinzel,serif;letter-spacing:.42em;font-size:clamp(10px,1.6vw,13px);color:var(--gold);padding-left:.42em}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(46px,min(11vw,12vh),120px);line-height:1.25;padding:0 .15em;background:linear-gradient(100deg,#8a6a24 0%,#e8c879 22%,#fff4cf 35%,#c49a3f 52%,#f3dc9a 72%,#8a6a24 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
+@keyframes shine{to{background-position:-220% 0}}
+.name{font-size:clamp(20px,3.4vw,30px);font-weight:600;letter-spacing:.06em}
+footer{position:fixed;left:0;right:0;bottom:0;padding:0 24px 30px;z-index:2;pointer-events:none;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px}
+#wish b{font-style:normal;color:var(--gold)}
+#wish{max-width:620px;font-size:clamp(17px,2.3vw,21px);line-height:1.45;font-style:italic;text-shadow:0 2px 10px #000}
+button{pointer-events:auto;font-family:Cinzel,serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#1c1306;background:linear-gradient(135deg,#f6e2a4,#c99d40 55%,#f0d488);border:0;border-radius:40px;padding:15px 30px;cursor:pointer;box-shadow:0 8px 30px rgba(217,180,91,.3);transition:transform .2s,box-shadow .2s}
+button:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(217,180,91,.5)}
+button:focus-visible{outline:2px solid var(--ivory);outline-offset:4px}
+</style>
+<canvas id="scene" aria-label="3D birthday cake. Drag to turn it."></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="frame"></div>
+<header>
+  <p class="over">TO OUR MATHEMATICS MASTER</p>
+  <h1>Happy Birthday</h1>
+  <p class="name" id="name">Sir Ali Ahmad</p>
+</header>
+<footer>
+  <div id="wish" aria-live="polite">Make a wish, Sir. One click proves something special.</div>
+  <button id="blow" type="button">Blow out the candles</button>
+</footer>
+<style>
+.eqbtn{pointer-events:auto;display:inline-block;margin-top:10px;padding:9px 22px;border:1px solid var(--gold);border-radius:40px;color:var(--gold);text-decoration:none;letter-spacing:.06em;background:rgba(217,180,91,.1);box-shadow:0 0 18px rgba(217,180,91,.25)}
+.eqbtn:hover,.eqbtn:focus-visible{background:var(--gold);color:#1c1306}
+#solution{position:fixed;inset:0;z-index:5;overflow-y:auto;background:radial-gradient(ellipse at 50% 0,#2a1f14,#0d0b0d 55%,var(--ink));padding:36px 20px 60px}
+#solution[hidden]{display:none}
+.sheet{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#graph{display:block;width:min(92vw,76vh,640px);height:auto;aspect-ratio:1;font:italic 15px Georgia,serif}
+.back{display:inline-block;margin-top:28px;color:var(--gold);text-underline-offset:4px}
+</style>
+<section id="solution" hidden aria-label="Heart graph">
+<div class="sheet">
+  <svg id="graph" viewBox="-1.6 -1.6 3.2 3.2" role="img" aria-label="Graph of the heart equation"></svg>
+  <a class="back" href="#">← Back to the cake</a>
+</div>
+</section>
+<script>
+(function(){
+  const svg=document.getElementById('graph'),X=Math.pow(1.090660643736,1.5),N=240;
+  const el=(n,a,txt)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;svg.appendChild(e);return e};
+  const branch=sign=>{const pts=[];for(let i=0;i<=N;i++){const x=-X*Math.cos(Math.PI*i/N),t=Math.cbrt(x*x);
+    pts.push([x,(t+sign*Math.sqrt(Math.max(t*t+4*(1-x*x),0)))/2])}return pts};
+  const line=(a,b,c,d)=>el('line',{x1:a,y1:b,x2:c,y2:d,stroke:'#f6edda','stroke-opacity':.35,'stroke-width':.008});
+  line(-1.55,0,1.55,0);line(0,-1.55,0,1.55);
+  const pts=branch(1).concat(branch(-1).reverse());
+  el('path',{d:'M'+pts.map(p=>p[0].toFixed(4)+' '+(-p[1]).toFixed(4)).join('L')+'Z',fill:'rgba(140,31,53,.35)',stroke:'#e6bd62','stroke-width':.025,'stroke-linejoin':'round'});
+  const label=(x,y,txt,a)=>el('text',{x:0,y:0,fill:'#f6edda','text-anchor':a,transform:`translate(${x} ${y}) scale(.0062)`},txt);
+  [[0,1,'(0, 1)',.06,-.07,'start'],[0,-1,'(0, −1)',.07,.12,'start'],[1,0,'(1, 0)',.08,.14,'start'],[-1,0,'(−1, 0)',-.08,.14,'end']].forEach(([x,y,t,dx,dy,a])=>{
+    el('circle',{cx:x,cy:-y,r:.035,fill:'#fff4cf'});label(x+dx,-y+dy,t,a)});
+  label(1.53,-.06,'x','end');label(.06,-1.45,'y','start');
+  const page=document.getElementById('solution');
+  const route=()=>{page.hidden=location.hash!=='#solution';if(!page.hidden)page.scrollTop=0};
+  addEventListener('hashchange',route);route();
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Put your Sir's name here
+const SIR_NAME = "Sir Ali Ahmad";
+const $ = id => document.getElementById(id);
+$('name').textContent = SIR_NAME;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let lit = true;
+
+/* ---------- confetti ---------- */
+const fx = $('fx'), cx = fx.getContext('2d');
+let bits = [];
+function burst(){
+  const cols=['#f6e2a4','#d9b45b','#b8892f','#fff8e8','#8c1f35'];
+  for(let i=0;i<(calm?0:260);i++){
+    const side=i%2;
+    bits.push({x:side?innerWidth:0,y:innerHeight*.8,vx:(side?-1:1)*(2+Math.random()*9),vy:-6-Math.random()*13,
+      w:4+Math.random()*7,h:3+Math.random()*10,a:Math.random()*6,s:Math.random()*.3-.15,c:cols[i%cols.length],life:260,g:i%4?null:'π∑√∫∞Δθφ÷×'[(i/4|0)%10]});
+  }
+}
+function drawConfetti(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  bits=bits.filter(b=>b.life-->0&&b.y<innerHeight+30);
+  for(const b of bits){
+    b.vy+=.22;b.vx*=.985;b.vy*=.985;b.x+=b.vx;b.y+=b.vy;b.a+=b.s;
+    cx.save();cx.translate(b.x,b.y);cx.rotate(b.a);cx.scale(1,Math.cos(b.a*2));
+    cx.fillStyle=b.c;if(b.g){cx.font='600 '+(14+b.w*2)+'px Georgia,serif';cx.fillText(b.g,0,0)}else cx.fillRect(-b.w/2,-b.h/2,b.w,b.h);cx.restore();
+  }
+}
+function sizeFx(){const d=Math.min(devicePixelRatio,2);fx.width=innerWidth*d;fx.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0)}
+sizeFx();
+
+$('blow').onclick=()=>{
+  lit=!lit;
+  $('blow').textContent=lit?'Blow out the candles':'Click';
+  $('wish').innerHTML=lit?'Make a wish, Sir. One click proves something special.'
+    :'<b>Theorem.</b> Sir Ali Ahmad is one of a kind.<br><b>Proof.</b> He turns confusion into clarity and problems into possibilities. No counterexample exists. ∎<br>May your joy tend to ∞!<br><a class="eqbtn" href="#solution">(x² + y² − 1)³ = x²y³</a>';
+  if(!lit)burst();
+  layout();
+};
+
+/* ---------- 3D scene ---------- */
+let layout=()=>{sizeFx()};
+(function(){
+if(!window.THREE){(function loop(){drawConfetti();requestAnimationFrame(loop)})();return}
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:$('scene'),antialias:true,alpha:true})}
+catch(e){(function loop(){drawConfetti();requestAnimationFrame(loop)})();return}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(32,1,.1,100);
+
+// studio reflections for the gold
+const env=document.createElement('canvas');env.width=1024;env.height=512;
+const g=env.getContext('2d');
+const gr=g.createLinearGradient(0,0,0,512);
+gr.addColorStop(0,'#6b5a44');gr.addColorStop(.5,'#241c18');gr.addColorStop(1,'#0a0806');
+g.fillStyle=gr;g.fillRect(0,0,1024,512);
+[[80,90,110,200,'#fff3d6'],[420,40,220,70,'#ffffff'],[760,120,70,230,'#ffd58a'],[960,100,40,180,'#fff'],[300,300,200,30,'#b98a45']].forEach(([x,y,w,h,c])=>{g.shadowColor=c;g.shadowBlur=40;g.fillStyle=c;g.fillRect(x,y,w,h)});
+const et=new THREE.CanvasTexture(env);et.mapping=THREE.EquirectangularReflectionMapping;et.encoding=THREE.sRGBEncoding;
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromEquirectangular(et).texture;
+
+const std=(color,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:new THREE.Color(color).convertSRGBToLinear(),roughness:.45,metalness:0},o));
+const gold=std('#e6bd62',{metalness:1,roughness:.2});
+const ivory=std('#efe2c6',{roughness:.6,envMapIntensity:.55});
+const noir=std('#1b1416',{roughness:.28,metalness:.35});
+const wine=std('#6d1428',{roughness:.3,metalness:.3});
+
+const world=new THREE.Group();scene.add(world);
+const cake=new THREE.Group();world.add(cake);
+function add(geo,mat,y,parent=cake){const m=new THREE.Mesh(geo,mat);m.position.y=y;m.castShadow=m.receiveShadow=true;parent.add(m);return m}
+const cyl=(r,h,r2=r)=>new THREE.CylinderGeometry(r,r2,h,96);
+function ring(r,t,y,mat=gold){const m=add(new THREE.TorusGeometry(r,t,16,120),mat,y);m.rotation.x=Math.PI/2;return m}
+function beads(r,y,size,n){const geo=new THREE.SphereGeometry(size,16,12);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;add(geo,gold,y).position.set(Math.cos(a)*r,y,Math.sin(a)*r)}}
+
+// stand
+add(cyl(.55,.14,.9),gold,.07);add(cyl(.2,.42,.36),gold,.33);add(cyl(2.15,.12),gold,.6);ring(2.15,.045,.6);
+// tiers: radius, height, base y, icing, ribbon
+let y=.66;
+[[1.75,.85,ivory,noir],[1.28,.78,noir,gold],[.84,.7,ivory,wine]].forEach(([r,h,body,band],i)=>{
+  add(cyl(r,h),body,y+h/2);
+  add(cyl(r+.012,h*.24),band,y+h*.3);
+  ring(r+.015,.018,y+h*.18);ring(r+.015,.018,y+h*.42);
+  ring(r,.035,y+h);
+  beads(r+.03,y+.05,.06,Math.round(r*46));
+  // gold drips
+  const n=Math.round(r*22);
+  for(let k=0;k<n;k++){const a=k/n*Math.PI*2,len=.07+((k*7+i*3)%5)*.045;
+    const d=add(cyl(.032,len),gold,0);d.position.set(Math.cos(a)*(r+.004),y+h-len/2,Math.sin(a)*(r+.004));
+    add(new THREE.SphereGeometry(.042,12,10),gold,0).position.set(d.position.x,y+h-len,d.position.z)}
+  // pearls on the upper face
+  for(let k=0;k<12;k++){const a=k/12*Math.PI*2+i*.3;add(new THREE.SphereGeometry(.045,14,10),gold,0).position.set(Math.cos(a)*(r+.02),y+h*.7,Math.sin(a)*(r+.02))}
+  y+=h;
+});
+const top=y;
+
+// soft glow sprite
+function glow(stops){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),r=x.createRadialGradient(64,64,0,64,64,64);
+  stops.forEach(s=>r.addColorStop(s[0],s[1]));x.fillStyle=r;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+const flameTex=glow([[0,'rgba(255,255,235,1)'],[.25,'rgba(255,200,90,.9)'],[.55,'rgba(255,120,20,.25)'],[1,'rgba(255,90,0,0)']]);
+const dot=glow([[0,'rgba(255,240,200,1)'],[.3,'rgba(230,190,100,.7)'],[1,'rgba(200,150,60,0)']]);
+
+const flames=[];
+for(let i=0;i<6;i++){
+  const a=i/6*Math.PI*2+.5, rad=.64, px=Math.cos(a)*rad, pz=Math.sin(a)*rad, h=.36;
+  add(cyl(.045,h),i%2?gold:ivory,top+h/2).position.set(px,top+h/2,pz);
+  const f=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,toneMapped:false}));
+  f.position.set(px,top+h+.13,pz);cake.add(f);flames.push(f);
+}
+const pi=new THREE.Group();pi.position.y=top;cake.add(pi);
+const stroke=pts=>{const cv=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],0)));
+  add(new THREE.TubeGeometry(cv,48,.065,16),gold,0,pi);
+  [0,1].forEach(u=>add(new THREE.SphereGeometry(.065,16,12),gold,0,pi).position.copy(cv.getPoint(u)))};
+stroke([[-.46,.66],[-.34,.8],[-.1,.82],[.2,.8],[.46,.83]]);
+stroke([[-.16,.8],[-.18,.45],[-.3,.08]]);
+stroke([[.18,.8],[.17,.35],[.22,.1],[.36,.16]]);
+const candleLight=new THREE.PointLight(0xffa64d,1.6,7,2);candleLight.position.set(0,top+.95,0);cake.add(candleLight);
+
+// balloons
+const balloons=[];
+const bm=[gold,std('#17131a',{metalness:.55,roughness:.14}),std('#f1e6cd',{metalness:.25,roughness:.18}),wine];
+[[-3.6,2.3,-1.4],[-4.5,1.2,-2.8],[3.5,2.6,-1.6],[4.6,1.2,-2.4]].forEach((p,i)=>{
+  const b=new THREE.Group();
+  const s=new THREE.Mesh(new THREE.SphereGeometry(.52,48,32),bm[[0,2,1,3][i]]);s.scale.y=1.24;b.add(s);
+  const knot=new THREE.Mesh(new THREE.ConeGeometry(.09,.13,16),s.material);knot.position.y=-.69;b.add(knot);
+  const curve=new THREE.CatmullRomCurve3([0,1,2,3,4].map(k=>new THREE.Vector3(Math.sin(k*1.7+i)*.12,-.72-k*.5,0)));
+  b.add(new THREE.Mesh(new THREE.TubeGeometry(curve,30,.008,6),gold));
+  b.position.set(...p);b.userData={y:p[1],x:p[0],p:i*1.3};scene.add(b);balloons.push(b);
+});
+
+// golden solids and a Mobius strip
+const solids=[];
+[[new THREE.IcosahedronGeometry(.55),-3.1,3.6,-1.8],[new THREE.DodecahedronGeometry(.55),3.2,3.7,-2],[null,-3.2,.7,-.6],[new THREE.OctahedronGeometry(.45),3.2,.7,-.4]].forEach(([geo,x,y,z],i)=>{
+  const o=new THREE.Group();
+  if(geo){o.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:noir.color,metalness:.6,roughness:.15,flatShading:true,transparent:true,opacity:.7})));
+    const ed=new THREE.EdgesGeometry(geo),p=ed.attributes.position;
+    for(let k=0;k<p.count;k+=2){const a=new THREE.Vector3().fromBufferAttribute(p,k),b=new THREE.Vector3().fromBufferAttribute(p,k+1);
+      o.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(a,b),1,.022,8),gold))}
+  }else{
+    const m=new THREE.ParametricGeometry((u,v,out)=>{const a=u*Math.PI*2,w=(v-.5)*.34,r=.52+w*Math.cos(a/2);out.set(r*Math.cos(a),w*Math.sin(a/2),r*Math.sin(a))},120,8);
+    const mm=gold.clone();mm.side=THREE.DoubleSide;o.add(new THREE.Mesh(m,mm));
+  }
+  o.position.set(x,y,z);o.userData={x,y,p:i*1.7};scene.add(o);solids.push(o);
+});
+
+// floating symbols
+function glyph(ch){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+  x.font='italic 600 84px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor='#d9a441';x.shadowBlur=18;x.fillStyle='#f6dc97';x.fillText(ch,64,68);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+const signs=['π','∑','√x','∫','∞','Δ','θ','φ','x²','÷','e','λ','%','≠','dy','n!'].map((ch,i)=>{
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glyph(ch),transparent:true,depthWrite:false,opacity:.75,toneMapped:false}));
+  const side=i%2?1:-1,x=side*(2.6+(i*37%23)/8),y=.2+(i*53%41)/9,z=-1-(i*29%17)/6;
+  sp.position.set(x,y,z);const k=.42+(i%3)*.14;sp.scale.set(k,k,1);sp.userData={x,y,p:i};scene.add(sp);return sp});
+
+// finale: gold particles gather into the heart curve
+const H=900,from=new Float32Array(H*3),to=new Float32Array(H*3),now=new Float32Array(H*3);
+for(let n=0;n<H;n++){
+  // walk out along one direction until the curve's edge is found
+  const a=n/H*Math.PI*2*(n%4?1:7.31),cs=Math.cos(a),sn=Math.sin(a);let lo=0,hi=2;
+  for(let k=0;k<24;k++){const r=(lo+hi)/2,x=r*cs,y=r*sn;Math.pow(x*x+y*y-1,3)-x*x*y*y*y>0?hi=r:lo=r}
+  const r=lo*(n%4?1+(Math.random()-.5)*.04:Math.sqrt(Math.random()));
+  to.set([r*cs*3,r*sn*2.7+2.4,-1.6],n*3);
+  from.set([(Math.random()-.5)*16,Math.random()*9-2,(Math.random()-.5)*6-2],n*3)}
+const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.BufferAttribute(now,3));
+const heart=new THREE.Points(hg,new THREE.PointsMaterial({map:dot,size:.2,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0,toneMapped:false}));
+heart.frustumCulled=false;scene.add(heart);
+let morph=0;
+
+// orbiting gold rings
+const halos=[[2.75,1.25,.2],[3.05,1.85,-.28]].map(([r,h,t])=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,.012,10,180),gold);m.position.y=h;m.rotation.set(Math.PI/2+t,t/2,0);world.add(m);return m});
+
+// gold dust
+const N=520,pos=new Float32Array(N*3);
+for(let i=0;i<N;i++)pos.set([(Math.random()-.5)*16,Math.random()*9-1.5,(Math.random()-.5)*9-1],i*3);
+const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+const dust=new THREE.Points(dg,new THREE.PointsMaterial({map:dot,size:.09,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.85}));
+scene.add(dust);
+
+// floor shadow
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.45}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+
+scene.add(new THREE.HemisphereLight(0xfff0d8,0x140d08,.35));
+const key=new THREE.DirectionalLight(0xfff0d0,1.1);key.position.set(4,8,6);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0004;Object.assign(key.shadow.camera,{left:-5,right:5,top:7,bottom:-3});scene.add(key);
+const rim=new THREE.DirectionalLight(0xd9a441,1.2);rim.position.set(-6,4,-5);scene.add(rim);
+
+layout=()=>{
+  const W=innerWidth,H=innerHeight;
+  renderer.setSize(W,H,false);sizeFx();camera.aspect=W/H;
+  const top_=document.querySelector('header').offsetHeight, bot=document.querySelector('footer').offsetHeight;
+  const free=Math.max(H-top_-bot,H*.3);
+  const t=Math.tan(camera.fov*Math.PI/360);
+  // fit 4.2 units of height and 4.8 of width into the free band
+  const dist=Math.max(4.2*H/free/(2*t), 4.8/(2*t*camera.aspect))+1.2;
+  camera.position.set(0,2+dist*.22,dist);camera.lookAt(0,1.9,0);
+  camera.setViewOffset(W,H,0,H/2-(top_+free/2),W,H);
+  camera.updateProjectionMatrix();
+};
+layout();
+if(document.fonts)document.fonts.ready.then(layout);
+
+let drag=null,spin=0,vel=0;
+const c=$('scene');
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(drag===null)return;vel=(e.clientX-drag)*.006;spin+=vel;drag=e.clientX};
+c.onpointerup=c.onpointercancel=()=>drag=null;
+
+let last=0,glowK=1;
+(function loop(ms){
+  const t=calm?0:(ms||0)/1000, dt=Math.min(t-last,.05);last=t;
+  if(drag===null){spin+=vel+(calm?0:dt*.22);vel*=.93}
+  cake.rotation.y=spin;
+  glowK+=((lit?1:0)-glowK)*.12;
+  flames.forEach((f,i)=>{const w=1+Math.sin(t*11+i*2)*.07+Math.sin(t*23+i)*.04;f.scale.set(.3*glowK*w,.52*glowK*w,1)});
+  candleLight.intensity=1.6*glowK*(1+Math.sin(t*13)*.05);
+  balloons.forEach(b=>{const u=b.userData;b.position.y=u.y+Math.sin(t*.8+u.p)*.18;b.position.x=u.x*Math.min(1,.45+camera.aspect*.4)+Math.sin(t*.5+u.p)*.08;b.rotation.z=Math.sin(t*.6+u.p)*.07});
+  solids.forEach(o=>{const u=o.userData;o.position.y=u.y+Math.sin(t*.7+u.p)*.2;o.position.x=u.x*Math.min(1,.45+camera.aspect*.4);o.rotation.set(t*.3+u.p,t*.45+u.p,.3)});
+  signs.forEach(q=>{const u=q.userData;q.position.y=u.y+Math.sin(t*.6+u.p)*.25;q.position.x=u.x*Math.min(1,.45+camera.aspect*.4);q.material.rotation=Math.sin(t*.5+u.p)*.25});
+  morph+=((lit?0:1)-morph)*(calm?1:Math.min(1,dt*2.2));
+  const e=morph*morph*(3-2*morph),beat=1+Math.sin(t*3.2)*.025*e;
+  for(let i=0;i<H*3;i++)now[i]=from[i]+(to[i]*(i%3===0?beat:1)-from[i])*e;
+  hg.attributes.position.needsUpdate=true;heart.material.opacity=e;
+  halos.forEach((h,i)=>h.rotation.z=t*(i?-.25:.3));
+  dust.rotation.y=Math.sin(t*.05)*.3;dust.position.y=Math.sin(t*.3)*.15;
+  renderer.render(scene,camera);drawConfetti();
+  requestAnimationFrame(loop);
+})();
+})();
+addEventListener('resize',()=>layout());
+window.claude?.hot?.snapshot(()=>({lit}));
+const restore=d=>{if(d&&d.lit===false)$('blow').click()};
+window.claude?.hot?.ready?window.claude.hot.ready(restore):restore(window.claude?.hot?.data);
+</script>
+</body>
+</html>
